@@ -337,9 +337,9 @@ def overlay_graph(graph, wm_idx, clip, words, W, H, work, style, watermark, cap_
         ox = f"{m}" if pos in ("tl", "bl") else f"W-w-{m}"
         oy = f"{m}" if pos in ("tl", "tr") else f"H-h-{m}"
         graph += (f";[{wm_idx}:v]scale={ww}:-2:flags=lanczos,format=rgba,colorchannelmixer=aa={op:.2f}[wm];"
-                  f"[base][wm]overlay={ox}:{oy}:format=auto[basew]")
+                  f"[base][wm]overlay={ox}:{oy}:format=auto:eof_action=repeat[basew]")
         base_label = "basew"
-        extra_inputs = ["-loop", "1", "-i", str(wm["image"])]
+        extra_inputs = ["-i", str(wm["image"])]
     else:
         base_label = "base"
     wm_text = wm.get("text", "").strip() if wm.get("mode") == "text" else ""
@@ -467,4 +467,4 @@ def _encode(job, input_args, dur, graph, audio_map, tmp, work, extra_inputs=(), 
         "-filter_complex", graph, "-map", "[v]", "-map", audio_map, "-shortest",
         "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p",
         "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", tmp,
-    ], cwd=work, on_progress=on_progress, total_s=dur)
+    ], cwd=work, timeout=max(300, int(dur * 20)), on_progress=on_progress, total_s=dur)
