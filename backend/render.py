@@ -9,7 +9,7 @@ from pathlib import Path
 
 import tracking
 from captions import build_ass
-from config import FFMPEG, FONTS
+from config import FFMPEG, merged_fonts_dir
 
 SIZES = {
     "916": {"720p": (720, 1280), "1080p": (1080, 1920), "2k": (1440, 2560), "4k": (2160, 3840)},
@@ -361,7 +361,8 @@ def overlay_graph(graph, wm_idx, clip, words, W, H, work, style, watermark, cap_
         )
         # ffmpeg dijalankan dengan cwd=work, jadi ASS & fontsdir dirujuk relatif:
         # tidak ada titik dua / apostrof / spasi dari path user di dalam filtergraph.
-        fontsdir = f":fontsdir={rel_filter_path(FONTS, work)}" if FONTS.exists() else ""
+        fdir = merged_fonts_dir()
+        fontsdir = f":fontsdir={rel_filter_path(fdir, work)}" if fdir.exists() else ""
         graph += f";[{base_label}]ass={ass.name}{fontsdir}[v]"
     else:
         graph += f";[{base_label}]null[v]"
